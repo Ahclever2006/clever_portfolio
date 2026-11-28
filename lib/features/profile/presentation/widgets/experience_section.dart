@@ -2,23 +2,28 @@ import 'package:clever_portfolio/core/constants/app_strings.dart';
 import 'package:clever_portfolio/core/responsive/responsive.dart';
 import 'package:clever_portfolio/core/theme/app_typography.dart';
 import 'package:clever_portfolio/core/theme/theme_extensions.dart';
+import 'package:clever_portfolio/core/widgets/display_title.dart';
+import 'package:clever_portfolio/core/widgets/ping_dot.dart';
 import 'package:clever_portfolio/core/widgets/reveal_on_scroll.dart';
 import 'package:clever_portfolio/core/widgets/section_scaffold.dart';
 import 'package:clever_portfolio/features/profile/domain/entities/profile.dart';
 import 'package:clever_portfolio/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:clever_portfolio/features/profile/presentation/cubit/profile_state.dart';
-import 'package:clever_portfolio/core/widgets/display_title.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// Experience section (folio 07): vertical timeline with period-left layout on
-/// desktop and stacked layout on mobile. Current role gets an emerald dot +
-/// blinking cursor; past roles get muted hollow dots.
+/// Experience section (folio 07): an editorial accordion — one hairline row
+/// per employer (company set large in caps, role · location, period, and a
+/// `+` that turns into `×`). The most recent roles start open so the current
+/// work is readable without a click; older roles are one tap away.
 class ExperienceSection extends StatelessWidget {
   /// Creates an [ExperienceSection].
   const ExperienceSection({super.key});
+
+  /// How many of the newest roles start expanded.
+  static const int _openByDefault = 2;
 
   @override
   Widget build(BuildContext context) {
@@ -30,337 +35,278 @@ class ExperienceSection extends StatelessWidget {
         children: [
           DisplayTitle(AppStrings.experienceTitle.tr()),
           SizedBox(height: context.spacing.xl.h),
-          const _ExperienceTimeline(),
+          const _ExperienceList(),
         ],
       ),
     );
   }
 }
 
-class _ExperienceTimeline extends StatelessWidget {
-  const _ExperienceTimeline();
+class _ExperienceList extends StatelessWidget {
+  const _ExperienceList();
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<ProfileCubit>().state;
     if (state is! ProfileLoaded) return const SizedBox.shrink();
     final items = state.profile.experience;
-    final staggerMs = context.motion.stagger.inMilliseconds * 2;
+    final stagger = context.motion.stagger;
 
-    return Column(
-      children: [
-        for (var i = 0; i < items.length; i++)
-          RevealOnScroll(
-            delay: Duration(milliseconds: (i * staggerMs).clamp(0, 320)),
-            child: _RoleRow(
-              item: items[i],
-              isCurrent: items[i].period.toLowerCase().contains('present'),
-              isLast: i == items.length - 1,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.colors.outline)),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < items.length; i++)
+            RevealOnScroll(
+              delay: stagger * i,
+              child: _RoleRow(
+                item: items[i],
+                isCurrent: items[i].period.toLowerCase().contains('present'),
+                initiallyOpen: i < ExperienceSection._openByDefault,
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _RoleRow extends StatelessWidget {
+/// One accordion row: a tappable header and the role's bullets, which
+/// expand/collapse with a size + fade transition.
+class _RoleRow extends StatefulWidget {
   const _RoleRow({
     required this.item,
     required this.isCurrent,
-    required this.isLast,
+    required this.initiallyOpen,
   });
 
   final ExperienceItem item;
   final bool isCurrent;
-  final bool isLast;
-
-  // Fixed width of the period column on desktop.
-  static const double _periodColWidth = 176;
+  final bool initiallyOpen;
 
   @override
-  Widget build(BuildContext context) {
-    final isDesktop = context.isDesktop;
-
-    return isDesktop
-        ? _DesktopRow(item: item, isCurrent: isCurrent, isLast: isLast)
-        : _MobileRow(item: item, isCurrent: isCurrent, isLast: isLast);
-  }
+  State<_RoleRow> createState() => _RoleRowState();
 }
 
-// ── Desktop layout: [period 176px] [dot+line 40px] [content flex] ──────────
-
-class _DesktopRow extends StatelessWidget {
-  const _DesktopRow({
-    required this.item,
-    required this.isCurrent,
-    required this.isLast,
-  });
-
-  final ExperienceItem item;
-  final bool isCurrent;
-  final bool isLast;
-
-  @override
-  Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Period column — fixed width, right-aligned.
-          SizedBox(
-            width: _RoleRow._periodColWidth.w,
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                end: context.spacing.lg.w,
-                top: 2.h,
-              ),
-              child: _PeriodLabel(period: item.period, isCurrent: isCurrent),
-            ),
-          ),
-          // Timeline spine: dot + vertical connecting line.
-          _TimelineSpine(isCurrent: isCurrent, isLast: isLast),
-          SizedBox(width: context.spacing.lg.w),
-          // Role content.
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(
-                bottom: isLast ? 0 : context.spacing.xl.h,
-              ),
-              child: _RoleContent(item: item, isCurrent: isCurrent),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Mobile layout: [period] then [dot+line | content] ──────────────────────
-
-class _MobileRow extends StatelessWidget {
-  const _MobileRow({
-    required this.item,
-    required this.isCurrent,
-    required this.isLast,
-  });
-
-  final ExperienceItem item;
-  final bool isCurrent;
-  final bool isLast;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _PeriodLabel(period: item.period, isCurrent: isCurrent),
-        SizedBox(height: context.spacing.xs.h),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _TimelineSpine(isCurrent: isCurrent, isLast: isLast),
-              SizedBox(width: context.spacing.md.w),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    bottom: isLast ? 0 : context.spacing.xl.h,
-                  ),
-                  child: _RoleContent(item: item, isCurrent: isCurrent),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ── Shared sub-widgets ───────────────────────────────────────────────────────
-
-/// Dot + vertical line for the timeline spine.
-class _TimelineSpine extends StatelessWidget {
-  const _TimelineSpine({required this.isCurrent, required this.isLast});
-
-  final bool isCurrent;
-  final bool isLast;
-
-  static const double _dotSize = 10;
-  static const double _spineWidth = 1;
-  static const double _totalWidth = 24;
-
-  @override
-  Widget build(BuildContext context) {
-    final dotColor = isCurrent
-        ? context.colors.primary
-        : context.colors.outline;
-    final lineColor = context.colors.outline;
-
-    return SizedBox(
-      width: _totalWidth.w,
-      child: Column(
-        children: [
-          // Dot — filled for current, hollow for past.
-          SizedBox(
-            width: _totalWidth.w,
-            child: Center(
-              child: Container(
-                width: _dotSize.w,
-                height: _dotSize.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isCurrent ? dotColor : Colors.transparent,
-                  border: Border.all(
-                    color: dotColor,
-                    width: isCurrent ? 0 : 1.5,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Connecting line — stretches to fill remaining height.
-          if (!isLast)
-            Expanded(
-              child: Center(
-                child: Container(width: _spineWidth.w, color: lineColor),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Period text — mono, emerald for current role, muted for past.
-class _PeriodLabel extends StatelessWidget {
-  const _PeriodLabel({required this.period, required this.isCurrent});
-
-  final String period;
-  final bool isCurrent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      period,
-      style: AppTypography.captionMono.copyWith(
-        color: isCurrent
-            ? context.colors.primary
-            : context.colors.onSurfaceVariant,
-      ),
-      textAlign: context.isDesktop ? TextAlign.end : TextAlign.start,
-    );
-  }
-}
-
-/// Role title, company/location, and outcome bullets.
-class _RoleContent extends StatelessWidget {
-  const _RoleContent({required this.item, required this.isCurrent});
-
-  final ExperienceItem item;
-  final bool isCurrent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Role title — optionally prefixed with a blinking cursor.
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            if (isCurrent) ...[
-              _BlinkingCursor(),
-              SizedBox(width: context.spacing.xs.w),
-            ],
-            Expanded(
-              child: Text(
-                item.role,
-                style: context.text.titleLarge,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: context.spacing.xs.h),
-        Text(
-          '${item.company} · ${item.location}', // no-tr
-          style: AppTypography.captionMono.copyWith(
-            color: context.colors.onSurfaceVariant,
-          ),
-        ),
-        SizedBox(height: context.spacing.md.h),
-        for (final bullet in item.bullets)
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              bottom: context.spacing.xs.h,
-              start: context.spacing.sm.w,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '·  ', // no-tr
-                  style: context.text.bodyMedium?.copyWith(
-                    color: context.colors.primary,
-                  ),
-                ),
-                Expanded(child: Text(bullet, style: context.text.bodyMedium)),
-              ],
-            ),
-          ),
-        SizedBox(height: context.spacing.sm.h),
-      ],
-    );
-  }
-}
-
-/// Emerald `>` that blinks at ~1Hz to signal the current / active role.
-class _BlinkingCursor extends StatefulWidget {
-  // ignore: prefer_const_constructors_in_immutables — stateful
-  _BlinkingCursor();
-
-  @override
-  State<_BlinkingCursor> createState() => _BlinkingCursorState();
-}
-
-class _BlinkingCursorState extends State<_BlinkingCursor>
+class _RoleRowState extends State<_RoleRow>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
+  late bool _open = widget.initiallyOpen;
+  bool _hovered = false;
+
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    value: _open ? 1 : 0,
+    duration: const Duration(milliseconds: 650),
+  );
+  late final CurvedAnimation _curve = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOutExpo,
+    reverseCurve: Curves.easeInOutCubic,
+  );
 
   @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) _c.duration = Duration.zero;
   }
 
   @override
   void dispose() {
-    _ctrl.dispose();
+    _curve.dispose();
+    _c.dispose();
     super.dispose();
+  }
+
+  void _toggle() {
+    setState(() => _open = !_open);
+    _open ? _c.forward() : _c.reverse();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.of(context).disableAnimations) {
-      return Text(
-        '>',
-        style: AppTypography.eyebrowMono.copyWith(
-          color: context.colors.primary,
+    final motion = context.motion;
+    final hot = _hovered || _open;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.colors.outline)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            expanded: _open,
+            child: InkWell(
+              onTap: _toggle,
+              onHover: (v) => setState(() => _hovered = v),
+              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+              splashFactory: NoSplash.splashFactory,
+              child: AnimatedPadding(
+                // Hover nudges the row inward — a quiet "this opens" cue.
+                padding: EdgeInsetsDirectional.only(
+                  start: _hovered ? context.spacing.md.w : 0,
+                  top: context.spacing.lg.h,
+                  bottom: context.spacing.lg.h,
+                ),
+                duration: motion.hover,
+                curve: motion.curveHover,
+                child: _Header(
+                  item: widget.item,
+                  isCurrent: widget.isCurrent,
+                  open: _open,
+                  hot: hot,
+                ),
+              ),
+            ),
+          ),
+          SizeTransition(
+            sizeFactor: _curve,
+            alignment: AlignmentDirectional.topStart,
+            child: FadeTransition(
+              opacity: _curve,
+              child: _Bullets(bullets: widget.item.bullets),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.item,
+    required this.isCurrent,
+    required this.open,
+    required this.hot,
+  });
+
+  final ExperienceItem item;
+  final bool isCurrent;
+  final bool open;
+  final bool hot;
+
+  @override
+  Widget build(BuildContext context) {
+    final motion = context.motion;
+    final size = AppTypography.rowTitleSize(MediaQuery.sizeOf(context).width);
+    final company = AnimatedDefaultTextStyle(
+      duration: motion.hover,
+      curve: motion.curveHover,
+      style: context.text.displayMedium!.copyWith(
+        fontSize: size,
+        height: 1.05,
+        letterSpacing: -0.8,
+        color: hot ? context.colors.primary : context.colors.onSurface,
+      ),
+      child: Text(item.company.toUpperCase()),
+    );
+    final role = Text(
+      '${item.role} · ${item.location}', // no-tr: profile content
+      style: context.text.bodyMedium?.copyWith(
+        color: context.colors.onSurfaceVariant,
+      ),
+    );
+    final period = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isCurrent) ...[
+          const PingDot(),
+          SizedBox(width: context.spacing.xs.w),
+        ],
+        Flexible(
+          child: Text(
+            item.period,
+            style: AppTypography.captionMono.copyWith(
+              color: isCurrent
+                  ? context.colors.primary
+                  : context.colors.onSurfaceVariant,
+            ),
+          ),
         ),
+      ],
+    );
+    final icon = AnimatedRotation(
+      // + → × : an eighth of a turn.
+      turns: open ? 0.125 : 0,
+      duration: motion.hover * 2,
+      curve: motion.curveHover,
+      child: Icon(Icons.add, size: 28.r, color: context.colors.onSurface),
+    );
+
+    if (context.isDesktop) {
+      return Row(
+        children: [
+          Expanded(flex: 6, child: company),
+          SizedBox(width: context.spacing.lg.w),
+          Expanded(flex: 4, child: role),
+          SizedBox(width: 200.w, child: period),
+          icon,
+        ],
       );
     }
-    return FadeTransition(
-      opacity: _ctrl,
-      child: Text(
-        '>', // no-tr
-        style: AppTypography.eyebrowMono.copyWith(
-          color: context.colors.primary,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              company,
+              SizedBox(height: context.spacing.xs.h),
+              role,
+              SizedBox(height: context.spacing.xs.h),
+              period,
+            ],
+          ),
+        ),
+        SizedBox(width: context.spacing.md.w),
+        icon,
+      ],
+    );
+  }
+}
+
+/// The role's outcome bullets, indented under the header.
+class _Bullets extends StatelessWidget {
+  const _Bullets({required this.bullets});
+
+  final List<String> bullets;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: context.isDesktop ? context.spacing.xxl.w : 0,
+        bottom: context.spacing.lg.h,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 820.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final bullet in bullets)
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  bottom: context.spacing.sm.h,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '—  ', // no-tr
+                      style: context.text.bodyLarge?.copyWith(
+                        color: context.colors.primary,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(bullet, style: context.text.bodyLarge),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ),
       ),
     );

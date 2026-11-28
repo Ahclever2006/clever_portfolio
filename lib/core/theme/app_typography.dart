@@ -55,6 +55,12 @@ abstract final class AppTypography {
   /// About statement size for a viewport [width].
   static double statementSize(double width) => _fluid(width, 24, 40);
 
+  /// Large list-row heading (Experience company names) for a viewport [width].
+  static double rowTitleSize(double width) => _fluid(width, 24, 46);
+
+  /// Closing-panel headline size for a viewport [width].
+  static double closingTitleSize(double width) => _fluid(width, 44, 120);
+
   /// Skills marquee size for a viewport [width].
   static double marqueeSize(double width) => _fluid(width, 56, 132);
 
