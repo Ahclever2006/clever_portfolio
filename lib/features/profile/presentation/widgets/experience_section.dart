@@ -7,6 +7,7 @@ import 'package:clever_portfolio/core/widgets/section_scaffold.dart';
 import 'package:clever_portfolio/features/profile/domain/entities/profile.dart';
 import 'package:clever_portfolio/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:clever_portfolio/features/profile/presentation/cubit/profile_state.dart';
+import 'package:clever_portfolio/core/widgets/display_title.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,10 +28,7 @@ class ExperienceSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            AppStrings.experienceTitle.tr(),
-            style: context.text.displayMedium,
-          ),
+          DisplayTitle(AppStrings.experienceTitle.tr()),
           SizedBox(height: context.spacing.xl.h),
           const _ExperienceTimeline(),
         ],

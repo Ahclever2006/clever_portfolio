@@ -38,6 +38,7 @@ class StatsBand extends StatelessWidget {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
+          color: context.colors.surface,
           border: Border(
             top: BorderSide(color: context.colors.outline),
             bottom: BorderSide(color: context.colors.outline),
@@ -140,8 +141,12 @@ class _StatCell extends StatelessWidget {
         CountUpText(
           value: stat.value,
           style: context.text.displayMedium?.copyWith(
-            color: context.colors.primary,
+            fontSize: AppTypography.sectionTitleSize(
+              MediaQuery.sizeOf(context).width,
+            ),
+            color: context.colors.onSurface,
           ),
+          suffixStyle: TextStyle(color: context.colors.primary),
         ),
         SizedBox(height: context.spacing.xs.h),
         Text(

@@ -2,6 +2,8 @@ import 'package:clever_portfolio/core/constants/app_strings.dart';
 import 'package:clever_portfolio/core/responsive/responsive.dart';
 import 'package:clever_portfolio/core/theme/app_typography.dart';
 import 'package:clever_portfolio/core/theme/theme_extensions.dart';
+import 'package:clever_portfolio/core/widgets/display_title.dart';
+import 'package:clever_portfolio/core/widgets/marked_text.dart';
 import 'package:clever_portfolio/core/widgets/section_scaffold.dart';
 import 'package:clever_portfolio/features/profile/domain/entities/profile.dart';
 import 'package:clever_portfolio/features/profile/presentation/cubit/profile_cubit.dart';
@@ -12,9 +14,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// "About" section (folio 03, plan.md §3.4): the profile summary with an
-/// accent-bordered pull-quote on the start side, paired with a mono `career.log`
-/// of experience entries — two columns on desktop, stacked on mobile.
+/// "About" section (folio 03, plan.md §3.4): the profile summary as a large
+/// statement whose words light up as it scrolls through the viewport (its
+/// `*marked*` phrases fill in a highlighter), then an accent-bordered
+/// pull-quote paired with a mono `career.log` of experience entries — two
+/// columns on desktop, stacked on mobile.
 class AboutSection extends StatelessWidget {
   /// Creates an [AboutSection].
   const AboutSection({super.key});
@@ -27,7 +31,7 @@ class AboutSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppStrings.aboutTitle.tr(), style: context.text.displayMedium),
+          DisplayTitle(AppStrings.aboutTitle.tr()),
           SizedBox(height: context.spacing.lg.h),
           const _AboutBody(),
         ],
@@ -46,62 +50,60 @@ class _AboutBody extends StatelessWidget {
     final profile = state.profile;
     final appCount = context.watchPublishedAppCount()?.toString() ?? '…';
 
-    final summary = _Summary(
-      summary: profile.summary.withAppCount(appCount),
-      appCount: appCount,
+    final statementSize = AppTypography.statementSize(
+      MediaQuery.sizeOf(context).width,
     );
+    final statement = ScrollWordReveal(
+      profile.summary.withAppCount(appCount),
+      style: AppTypography.statement.copyWith(fontSize: statementSize),
+    );
+    final quote = _PullQuote(appCount: appCount);
     final log = _CareerLog(experience: profile.experience);
-
-    if (context.isDesktop) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: summary),
-          SizedBox(width: context.spacing.xl.w),
-          Expanded(child: log),
-        ],
-      );
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        summary,
-        SizedBox(height: context.spacing.xl.h),
-        log,
+        statement,
+        SizedBox(height: context.spacing.xxl.h),
+        if (context.isDesktop)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: quote),
+              SizedBox(width: context.spacing.xl.w),
+              Expanded(child: log),
+            ],
+          )
+        else ...[
+          quote,
+          SizedBox(height: context.spacing.xl.h),
+          log,
+        ],
       ],
     );
   }
 }
 
-class _Summary extends StatelessWidget {
-  const _Summary({required this.summary, required this.appCount});
+class _PullQuote extends StatelessWidget {
+  const _PullQuote({required this.appCount});
 
-  final String summary;
   final String appCount;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(summary, style: context.text.bodyLarge),
-        SizedBox(height: context.spacing.lg.h),
-        Container(
-          padding: EdgeInsetsDirectional.all(context.spacing.md.w),
-          decoration: BoxDecoration(
-            color: context.brand.accentSoft,
-            border: BorderDirectional(
-              start: BorderSide(color: context.colors.primary, width: 3.w),
-            ),
-          ),
-          child: Text(
-            // no-tr
-            '15 years in oilfields. Now $appCount apps in the stores.',
-            style: context.text.titleMedium,
-          ),
+    return Container(
+      padding: EdgeInsetsDirectional.all(context.spacing.md.w),
+      decoration: BoxDecoration(
+        color: context.brand.accentSoft,
+        border: BorderDirectional(
+          start: BorderSide(color: context.colors.primary, width: 3.w),
         ),
-      ],
+      ),
+      child: Text(
+        // no-tr
+        '15 years in oilfields. Now $appCount apps in the stores.',
+        style: context.text.titleMedium,
+      ),
     );
   }
 }

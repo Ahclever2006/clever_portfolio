@@ -12,6 +12,7 @@ import 'package:clever_portfolio/features/projects/presentation/widgets/app_icon
 import 'package:clever_portfolio/features/projects/presentation/widgets/category_color.dart';
 import 'package:clever_portfolio/features/projects/presentation/widgets/screenshot_viewer.dart';
 import 'package:clever_portfolio/features/projects/presentation/widgets/store_buttons.dart';
+import 'package:clever_portfolio/core/widgets/display_title.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,10 +32,7 @@ class FeaturedSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            AppStrings.featuredTitle.tr(),
-            style: context.text.displayMedium,
-          ),
+          DisplayTitle(AppStrings.featuredTitle.tr()),
           SizedBox(height: context.spacing.lg.h),
           const _FeaturedBody(),
         ],

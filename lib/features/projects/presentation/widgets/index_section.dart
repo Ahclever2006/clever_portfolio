@@ -13,6 +13,7 @@ import 'package:clever_portfolio/features/projects/presentation/cubit/projects_s
 import 'package:clever_portfolio/features/projects/presentation/widgets/category_color.dart';
 import 'package:clever_portfolio/features/projects/presentation/widgets/project_card.dart';
 import 'package:clever_portfolio/features/projects/presentation/widgets/project_list_row.dart';
+import 'package:clever_portfolio/core/widgets/display_title.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -52,7 +53,7 @@ class _IndexSectionState extends State<IndexSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppStrings.workTitle.tr(), style: context.text.displayMedium),
+          DisplayTitle(AppStrings.workTitle.tr()),
           SizedBox(height: context.spacing.lg.h),
           BlocBuilder<ProjectsCubit, ProjectsState>(
             builder: (context, state) => switch (state) {

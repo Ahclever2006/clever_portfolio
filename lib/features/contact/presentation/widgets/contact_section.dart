@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:clever_portfolio/core/constants/app_icons.dart';
+import 'package:clever_portfolio/core/widgets/display_title.dart';
 
 /// Contact section (folio 09): direct-line panel left + transmission form right.
 /// Desktop: 40/60 asymmetric split. Mobile: stacked.
@@ -69,7 +70,7 @@ class _ContactSectionState extends State<ContactSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppStrings.contactTitle.tr(), style: context.text.displayMedium),
+          DisplayTitle(AppStrings.contactTitle.tr()),
           SizedBox(height: context.spacing.xl.h),
           if (context.isDesktop)
             Row(
