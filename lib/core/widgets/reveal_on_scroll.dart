@@ -2,21 +2,42 @@ import 'package:clever_portfolio/core/theme/theme_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
-/// Reveals [child] once it scrolls into view — 16px upward translate + fade
-/// (plan.md §3.5). Honors reduced-motion (renders [child] immediately).
+/// How a [RevealOnScroll] child enters.
+enum RevealEffect {
+  /// Fade in while rising `motion.revealOffset` px.
+  fadeUp,
+
+  /// Slide up out of a clip — the child rises from below its own baseline
+  /// into place, as if pushed up through a slot (editorial "line mask").
+  mask,
+}
+
+/// Reveals [child] once it scrolls into view (plan.md §3.5). Honors
+/// reduced-motion (renders [child] immediately).
 class RevealOnScroll extends StatefulWidget {
-  /// Creates a [RevealOnScroll] wrapping [child] with an optional [delay].
+  /// Fade-up reveal of [child] after an optional [delay].
   const RevealOnScroll({
     required this.child,
     this.delay = Duration.zero,
     super.key,
-  });
+  }) : effect = RevealEffect.fadeUp;
+
+  /// Masked line reveal of [child] after an optional [delay]. Use on display
+  /// text — the clip bleeds past the box so descenders/italic overhang survive.
+  const RevealOnScroll.mask({
+    required this.child,
+    this.delay = Duration.zero,
+    super.key,
+  }) : effect = RevealEffect.mask;
 
   /// The content to reveal.
   final Widget child;
 
   /// Stagger delay before the entrance animation.
   final Duration delay;
+
+  /// The entrance style.
+  final RevealEffect effect;
 
   @override
   State<RevealOnScroll> createState() => _RevealOnScrollState();
@@ -28,15 +49,18 @@ class _RevealOnScrollState extends State<RevealOnScroll>
   final Key _detectorKey = UniqueKey();
 
   late final AnimationController _controller = AnimationController(vsync: this);
-  Curve _curve = Curves.easeOutCubic;
+  Curve _curve = Curves.easeOutExpo;
+  double _offset = 40;
   bool _shown = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final motion = context.motion;
-    _controller.duration = motion.entrance;
-    _curve = motion.curveEntrance;
+    final mask = widget.effect == RevealEffect.mask;
+    _controller.duration = mask ? motion.reveal : motion.entrance;
+    _curve = mask ? motion.curveReveal : motion.curveEntrance;
+    _offset = motion.revealOffset;
   }
 
   @override
@@ -61,7 +85,8 @@ class _RevealOnScrollState extends State<RevealOnScroll>
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.of(context).disableAnimations) return widget.child;
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    final mask = widget.effect == RevealEffect.mask;
     return VisibilityDetector(
       key: _detectorKey,
       // Detach once revealed: passing null makes VisibilityDetector `forget()`
@@ -79,6 +104,7 @@ class _RevealOnScrollState extends State<RevealOnScroll>
             },
       child: AnimatedBuilder(
         animation: _controller,
+        builder: mask ? _buildMask : _buildFadeUp,
         // `child` is built ONCE and handed through the child slot, so revealing
         // never changes widget *type*. The previous
         // `_shown ? child.animate(…) : IgnorePointer(Opacity(0, child))` swap
@@ -89,17 +115,59 @@ class _RevealOnScrollState extends State<RevealOnScroll>
         // While hidden this also blocks hit-testing: a bare Opacity(0) stays
         // tappable, which let users tap "empty" space and open a hidden card.
         child: IgnorePointer(ignoring: !_shown, child: widget.child),
-        builder: (context, child) {
-          final t = _curve.transform(_controller.value);
-          return Opacity(
-            opacity: t,
-            child: Transform.translate(
-              offset: Offset(0, 16 * (1 - t)),
-              child: child,
-            ),
-          );
-        },
       ),
     );
   }
+
+  Widget _buildFadeUp(BuildContext context, Widget? child) {
+    final t = _curve.transform(_controller.value);
+    return Opacity(
+      opacity: t,
+      child: Transform.translate(
+        offset: Offset(0, _offset * (1 - t)),
+        child: child,
+      ),
+    );
+  }
+
+  Widget _buildMask(BuildContext context, Widget? child) {
+    final t = _curve.transform(_controller.value);
+    // Same widget shape at every t (no subtree re-inflation when the animation
+    // ends); once settled the clip is simply switched off so nothing — e.g. a
+    // hover lift — is cut off.
+    return ClipRect(
+      clipper: const _BleedClipper(),
+      clipBehavior: t >= 1 ? Clip.none : Clip.hardEdge,
+      child: FractionalTranslation(
+        // Start fully below the (bled) clip so no sliver shows at t = 0.
+        translation: Offset(0, _BleedClipper.start * (1 - t)),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Clip rect that bleeds past the child's box: display type is set with a line
+/// height < 1.2, so descenders, accents and italic overhang paint outside the
+/// layout box — a tight [ClipRect] would shave them off mid-animation.
+class _BleedClipper extends CustomClipper<Rect> {
+  const _BleedClipper();
+
+  static const double _side = 0.15;
+  static const double _top = 0.25;
+  static const double _bottom = 0.3;
+
+  /// Start translation (fraction of child height) — just past the bottom bleed.
+  static const double start = 1 + _bottom + 0.1;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+    -size.height * _side,
+    -size.height * _top,
+    size.width + size.height * _side,
+    size.height * (1 + _bottom),
+  );
+
+  @override
+  bool shouldReclip(_BleedClipper oldClipper) => false;
 }
