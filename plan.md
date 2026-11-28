@@ -107,6 +107,8 @@ fade-up; line-mask reveal 1100ms; stagger 90ms; programmatic scroll 1100ms `ease
 | Magnetic CTAs (elastic release) | `Magnetic` | — |
 | Hide-on-scroll-down navbar | `HomePage` `_navHidden` | `ValueNotifier`, nav-only rebuild |
 | Static topographic contour field (replaces aurora) | `ContourBackground` | traced once per size bucket; zero idle cost |
+| Experience accordion (caps company rows, `+`→`×`, newest 2 open) | `ExperienceSection` | per-row controller; size + fade |
+| Closing CTA: inverse-theme panel, "App #{nextApp} could be yours.", magnetic email pill, phone of real app icons rising on scroll, cobalt footer band | `ClosingPanel`, `AppPhoneMockup`, `FooterSection` | `ScrollProgressBuilder` rebuilds only the transform |
 
 All of it honours `MediaQuery.disableAnimations` (reduced motion).
 
@@ -1442,6 +1444,11 @@ Phased so the site is buildable/runnable after every milestone.
 - [x] Branded boot curtain; masked hero name; marker tagline; magnetic CTAs; hero app-icon fan.
 - [x] Scroll-lit About statement; velocity marquee in Skills; contour background (aurora removed).
 - [x] Smooth wheel scroll, trailing cursor ring, hide-on-scroll navbar; expo-out motion tokens.
+
+### M5c — Closing CTA + Experience accordion  ✅ DONE (2026-11-28, branch `feat/closing-cta`)
+- [x] Experience → editorial accordion (newest two roles open, older collapsed; keyboard + `expanded` semantics).
+- [x] Closing panel in the inverse theme (`AppTheme.inverseOf`) with `{nextApp}` headline (guarded by `content_integrity_test`), email pill, WhatsApp / CV, rising app-icon phone.
+- [x] Footer rebuilt as a primary-colour band: Sections · Elsewhere · Contact columns + colophon; floating back-to-top hides over it.
 
 ### M6 — SEO / a11y / performance  ◑ MOSTLY DONE (2026-06-15)
 - [x] Rewrote `web/index.html` `<head>`: `<html lang>`, title, description, author, keywords, canonical + hreflang, dual theme-color, Open Graph + Twitter cards, `preconnect` for google fonts, and **JSON-LD `Person`** structured data. `manifest.json` rebranded (M4); favicon/PWA icons = the folder icon (M4).
