@@ -82,7 +82,14 @@
     "backToTop": "إلى الأعلى",
     "rights": "© {year} أحمد ماهر",
     "privacy": "الخصوصية",
-    "analytics": "يستخدم هذا الموقع Google Analytics و Microsoft Clarity لفهم الاستخدام."
+    "analytics": "يستخدم هذا الموقع Google Analytics و Microsoft Clarity لفهم الاستخدام.",
+    "sections": "الأقسام",
+    "elsewhere": "تابعني",
+    "contact": "تواصل"
+  },
+  "closing": {
+    "eyebrow": "متاح لمشاريع جديدة · عن بُعد",
+    "title": "قد يكون تطبيقك هو *رقم {nextApp}*."
   },
   "common": {
     "scaffolding": "جارٍ الإعداد"

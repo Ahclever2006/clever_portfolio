@@ -8,6 +8,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// `{appCount}`, so the number lives only in `apps.json`.
 const String appCountArg = 'appCount';
 
+/// Name of the "next app number" placeholder (`{nextApp}` = count + 1) used by
+/// the closing CTA headline.
+const String nextAppArg = 'nextApp';
+
 /// Exposes the catalog size to sections outside the projects feature
 /// (hero strip, stats band, about quote).
 extension PublishedAppCountX on BuildContext {

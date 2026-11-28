@@ -18,6 +18,11 @@ abstract final class AppTheme {
     extensions: _lightExtensions,
   );
 
+  /// The opposite-brightness theme of [brightness] — for inverted panels
+  /// (e.g. the closing CTA) whose children should all flip at once.
+  static ThemeData inverseOf(Brightness brightness) =>
+      brightness == Brightness.dark ? light : dark;
+
   /// Dark theme (default).
   static ThemeData get dark => _build(
     scheme: AppColorScheme.dark,

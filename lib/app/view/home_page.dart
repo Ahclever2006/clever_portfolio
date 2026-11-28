@@ -71,7 +71,11 @@ class _HomePageState extends State<HomePage> {
     final offset = _scroll.offset;
     // Cheap, per-tick: both setters dedupe their emits internally.
     context.read<NavigationCubit>().setElevated(value: offset > 24);
-    final show = offset > 600;
+    // Hidden again over the closing band: it's primary-on-primary there, and
+    // the footer carries its own "Back to top" link.
+    final viewport = MediaQuery.sizeOf(context).height;
+    final nearEnd = _scroll.position.maxScrollExtent - offset < viewport * 1.5;
+    final show = offset > 600 && !nearEnd;
     if (show != _showBackToTop) setState(() => _showBackToTop = show);
     // Hide past half a viewport while scrolling down; any upward move restores.
     final delta = offset - _lastOffset;
@@ -161,7 +165,10 @@ class _HomePageState extends State<HomePage> {
                       _anchor(SectionId.experience, const ExperienceSection()),
                       _anchor(SectionId.education, const EducationSection()),
                       _anchor(SectionId.contact, const ContactSection()),
-                      const FooterSection(),
+                      FooterSection(
+                        onNavTap: _scrollTo,
+                        onBackToTop: _backToTop,
+                      ),
                     ],
                   ),
                 ),

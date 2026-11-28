@@ -20,6 +20,7 @@ class DisplayTitle extends StatelessWidget {
     this.text, {
     this.textAlign,
     this.delay = Duration.zero,
+    this.fontSize,
     super.key,
   });
 
@@ -32,11 +33,14 @@ class DisplayTitle extends StatelessWidget {
   /// Reveal delay (for staggering against a sibling).
   final Duration delay;
 
+  /// Size override (defaults to `AppTypography.sectionTitleSize`).
+  final double? fontSize;
+
   @override
   Widget build(BuildContext context) {
-    final size = AppTypography.sectionTitleSize(
-      MediaQuery.sizeOf(context).width,
-    );
+    final size =
+        fontSize ??
+        AppTypography.sectionTitleSize(MediaQuery.sizeOf(context).width);
     final base = context.text.displayMedium!.copyWith(fontSize: size);
     final accent = AppTypography.accentOf(base)
         .copyWith(color: context.colors.primary);

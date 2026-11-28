@@ -71,4 +71,20 @@ void main() {
 
     expect('Now $token apps'.withAppCount('44'), 'Now 44 apps');
   });
+
+  // The closing CTA names the *next* app number (count + 1), so it must stay
+  // a placeholder in every locale — never a literal like "#45".
+  test('closing headline derives the next app number', () async {
+    for (final locale in ['en', 'ar']) {
+      final json = jsonDecode(
+        await rootBundle.loadString('assets/translations/$locale.json'),
+      ) as Map<String, dynamic>;
+      final closing = json['closing'] as Map<String, dynamic>;
+      expect(
+        closing['title'],
+        contains('{$nextAppArg}'),
+        reason: '$locale closing.title',
+      );
+    }
+  });
 }

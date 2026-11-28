@@ -82,7 +82,14 @@
     "backToTop": "Back to top",
     "rights": "© {year} Ahmed Maher",
     "privacy": "Privacy",
-    "analytics": "This site uses Google Analytics and Microsoft Clarity to understand usage."
+    "analytics": "This site uses Google Analytics and Microsoft Clarity to understand usage.",
+    "sections": "Sections",
+    "elsewhere": "Elsewhere",
+    "contact": "Contact"
+  },
+  "closing": {
+    "eyebrow": "available for new projects · remote",
+    "title": "App *#{nextApp}* could be yours."
   },
   "common": {
     "scaffolding": "Scaffolding in progress"

@@ -81,6 +81,13 @@ abstract final class AppStrings {
   static const String footerRights = 'footer.rights';
   static const String footerPrivacy = 'footer.privacy';
   static const String footerAnalytics = 'footer.analytics';
+  static const String footerSections = 'footer.sections';
+  static const String footerElsewhere = 'footer.elsewhere';
+  static const String footerContact = 'footer.contact';
+
+  // Closing CTA panel
+  static const String closingEyebrow = 'closing.eyebrow';
+  static const String closingTitle = 'closing.title';
 
   // Common
   static const String commonScaffolding = 'common.scaffolding';
