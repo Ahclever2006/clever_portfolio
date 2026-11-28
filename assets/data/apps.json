@@ -831,7 +831,8 @@
     "tagline": "School transport driver & supervisor app",
     "featured": true,
     "storeLinks": {
-      "googlePlay": "com.raiseright.rollitransportation"
+      "googlePlay": "com.raiseright.rollitransportation",
+      "appStore": "6776148093"
     },
     "iconAsset": "assets/images/projects/rooli_icon.png",
     "description": "Rooli is the daily companion for school transportation teams. Built for bus drivers and trip supervisors, it keeps every trip on route, every student accounted for, and everyone in sync.\n\nFOR DRIVERS\n• See your assigned trips and start one with a tap\n• Follow a road-based route on a live map, with every stop in order\n• Hand off to Google Maps for turn-by-turn directions to each stop\n• Get automatic arrival detection at each stop\n• See which students are boarding as it happens\n• Share your live location during the trip, even when the app is in the background, so the operations team can follow along\n\nFOR SUPERVISORS\n• Open a clear roster for every stop\n• Confirm students on board or mark them absent with a reason\n• Capture a photo as proof of check-in\n• Verify a student's identity with optional on-device face matching\n• Review completed trips in your history\n\nBUILT FOR THE REAL WORLD\n• Works on weak connections. Actions are saved on your phone and sync when you're back online.\n• Arabic and English, with full right-to-left support\n• Light and dark themes\n• Push notifications for trip updates\n\nRooli is a business app. Your school or transport operator sets up your account and assigns your trips.",
