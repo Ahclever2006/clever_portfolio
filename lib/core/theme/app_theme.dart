@@ -40,6 +40,8 @@ abstract final class AppTheme {
       primaryPressed: AppColors.lPrimaryPressed,
       success: AppColors.lSuccess,
       warning: AppColors.lWarning,
+      marker: AppColors.lMarker,
+      onMarker: AppColors.lOnMarker,
     ),
     CategoryColors(
       ecommerce: AppColors.lCatEcommerce,
@@ -69,6 +71,8 @@ abstract final class AppTheme {
       primaryPressed: AppColors.dPrimaryPressed,
       success: AppColors.dSuccess,
       warning: AppColors.dWarning,
+      marker: AppColors.dMarker,
+      onMarker: AppColors.dOnMarker,
     ),
     CategoryColors(
       ecommerce: AppColors.dCatEcommerce,

@@ -117,6 +117,13 @@ flutter:
           weight: 400
         - asset: assets/fonts/JetBrainsMono-500.ttf
           weight: 500
+    # Editorial display accent — the serif half of the serif/sans title mix
+    # (DisplayTitle, hero first name, outline marquee row). Italic only, latin
+    # subset (~53 KB). License: assets/fonts/OFL-instrumentserif.txt.
+    - family: InstrumentSerif
+      fonts:
+        - asset: assets/fonts/InstrumentSerif-Italic.ttf
+          style: italic
     # Brand glyphs (GitHub / LinkedIn / X / WhatsApp / App Store / Google Play).
     # Replaces the font_awesome_flutter package, which also declared Free-Regular
     # (86 KB) and Free-Solid (401 KB) — neither of which this app referenced, and

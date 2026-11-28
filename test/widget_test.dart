@@ -5,6 +5,7 @@
 // Full section/widget tests (with easy_localization + Cubits) arrive in M3+
 // per plan.md §13.
 
+import 'package:clever_portfolio/core/theme/app_colors.dart';
 import 'package:clever_portfolio/core/theme/app_theme.dart';
 import 'package:clever_portfolio/core/theme/theme_extensions.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +35,7 @@ void main() {
     );
 
     expect(applied.brightness, Brightness.dark);
-    expect(applied.scaffoldBackgroundColor, const Color(0xFF0A0C10));
+    expect(applied.scaffoldBackgroundColor, AppColors.dBackground);
     expect(applied.extension<AppSpacing>(), isNotNull);
     expect(applied.extension<BrandColors>(), isNotNull);
     expect(applied.extension<CategoryColors>(), isNotNull);

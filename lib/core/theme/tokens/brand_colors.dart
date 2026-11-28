@@ -16,6 +16,8 @@ class BrandColors extends ThemeExtension<BrandColors> {
     required this.primaryPressed,
     required this.success,
     required this.warning,
+    required this.marker,
+    required this.onMarker,
   });
 
   final Color accentSoft;
@@ -29,6 +31,12 @@ class BrandColors extends ThemeExtension<BrandColors> {
   final Color success;
   final Color warning;
 
+  /// Highlighter fill drawn behind emphasised words (`*…*` markup).
+  final Color marker;
+
+  /// Text drawn on top of [marker].
+  final Color onMarker;
+
   @override
   BrandColors copyWith({
     Color? accentSoft,
@@ -41,6 +49,8 @@ class BrandColors extends ThemeExtension<BrandColors> {
     Color? primaryPressed,
     Color? success,
     Color? warning,
+    Color? marker,
+    Color? onMarker,
   }) {
     return BrandColors(
       accentSoft: accentSoft ?? this.accentSoft,
@@ -53,6 +63,8 @@ class BrandColors extends ThemeExtension<BrandColors> {
       primaryPressed: primaryPressed ?? this.primaryPressed,
       success: success ?? this.success,
       warning: warning ?? this.warning,
+      marker: marker ?? this.marker,
+      onMarker: onMarker ?? this.onMarker,
     );
   }
 
@@ -70,6 +82,8 @@ class BrandColors extends ThemeExtension<BrandColors> {
       primaryPressed: Color.lerp(primaryPressed, other.primaryPressed, t)!,
       success: Color.lerp(success, other.success, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
+      marker: Color.lerp(marker, other.marker, t)!,
+      onMarker: Color.lerp(onMarker, other.onMarker, t)!,
     );
   }
 }
