@@ -67,6 +67,49 @@ This is the single source of truth for building **Ahmed Maher's Flutter Web port
 
 **Name:** *Production Terminal — Indexed Edition.* A dark-first, engineering-grade portfolio that frames 44 shipped apps as a versioned, filterable release index — IDE precision meets editorial catalog calm, with one electric-emerald signal accent and restrained per-category hues.
 
+### 3.0 Motion Refresh — "Ink & Cobalt, Editorial Motion" (supersedes values below)
+
+> **2026-11-28 — authoritative over the emerald palette, aurora background and
+> 480ms/16px motion values described in §3.1–§3.6, §11 (splash) and §14 (M5).**
+> Those sections are kept as history; where they disagree, this section wins.
+
+**Palette** (`lib/core/theme/app_colors.dart`). Warm neutrals + two accents, each with one job:
+
+| Role | Dark "Ink" (default) | Light "Paper" |
+|---|---|---|
+| Canvas / surface | `#0E0E0C` / `#161613` | `#F3F1EA` / `#FBFAF6` |
+| Text / muted | `#F2EFE6` / `#9C988C` (6.7:1) | `#15140F` / `#66635A` (5.3:1) |
+| **Primary — action** (buttons, links, focus, serif accent words) | cobalt-periwinkle `#7F90FF` | cobalt `#2B3FE0` |
+| **Marker — signal** (`brand.marker`, highlighter behind `*marked*` words; code text) | apricot `#FFA877` | apricot `#FFC9A6` |
+
+**Type.** Adds **Instrument Serif italic** (latin subset, `AppTypography.accentOf`) as the editorial
+accent: the serif half of the serif/sans title mix (`DisplayTitle`), the hero first name and the
+outlined marquee row. Fluid sizes (`AppTypography.heroNameSize/sectionTitleSize/statementSize/
+marqueeSize`) replace raw clamp math in widgets.
+
+**Content markup.** Content strings mark emphasis with `*…*` (`core/utils/markup.dart`) — section
+titles (serif accent), hero tagline + `profile.json` summary (marker highlight). Never name the
+words in widget code.
+
+**Motion** (`MotionTokens`): one curve family — **expo-out** — everywhere. Entrance 1000ms / 40px
+fade-up; line-mask reveal 1100ms; stagger 90ms; programmatic scroll 1100ms `easeInOutQuart`.
+
+| Element | Widget | Cost guard |
+|---|---|---|
+| Boot curtain (name rises, apricot bar, wipe-up on `flutter-first-frame`) | `web/index.html` | pure CSS/JS |
+| Line-mask title / hero-name reveal | `RevealOnScroll.mask`, `DisplayTitle` | detector detaches after reveal; stable tree shape |
+| Scroll-scrubbed word-by-word statement + markers | `ScrollWordReveal` | quarter-word quantised; colour-only (repaint, no relayout) |
+| Velocity-reactive two-row marquee | `VelocityMarquee` (Skills) | ticker only while visible; transform-only frames |
+| Hero app-icon fan (deals open, widens on scroll) | `HeroAppFan` | per-card `RepaintBoundary` |
+| Hero scroll-away parallax | `_ScrollAway` | cached child, opacity/transform layer only |
+| Smooth mouse-wheel scroll (Lenis-style lerp) | `SmoothWheelScroll` | mouse only; yields to other scroll drivers |
+| Trailing cursor ring, swells over clickables | `CursorFollower` | runs only while catching up; generic hit-test |
+| Magnetic CTAs (elastic release) | `Magnetic` | — |
+| Hide-on-scroll-down navbar | `HomePage` `_navHidden` | `ValueNotifier`, nav-only rebuild |
+| Static topographic contour field (replaces aurora) | `ContourBackground` | traced once per size bucket; zero idle cost |
+
+All of it honours `MediaQuery.disableAnimations` (reduced motion).
+
 ### 3.1 Palettes
 
 Every value below lives in `ColorScheme` + `ThemeExtension`s (`CategoryColors`) — **zero hardcoded colors in widgets**. One electric-emerald primary is the only signal accent used for state (status dots, hover accent line, focus ring, active filter). Per-category hues are downgraded to solid, AA-checked single colors applied **only** to: a card's left accent line, the small category tag text, the active filter pill, and the index-number dot. Never as fills, never as text-on-gradient.
@@ -1392,6 +1435,13 @@ Phased so the site is buildable/runnable after every milestone.
 - [x] Widget test for store-link conditionals (`store_buttons_test`, 3 cases). Full hero/index/navbar render tests deferred (heavy EasyLocalization+ScreenUtil+infinite-animation harness; covered by cubit tests + the render check).
 - [x] **Verified:** `flutter analyze` clean · gate 0/0 (62 files) · `flutter test` 23 green · `flutter build web` ✓.
 - **Screenshots:** the 10 apps the App Store Lookup API doesn't expose screenshots for are left empty — **the user is supplying these manually** (drop `assets/images/projects/<id>_1.jpg…` and add a `screenshots` array to that app in `apps.json`).
+
+### M5b — Motion refresh  ✅ DONE (2026-11-28, branch `feat/motion-refresh`)
+- [x] "Ink & Cobalt" palette (dark ink / light paper, cobalt action + apricot marker) — see §3.0.
+- [x] Instrument Serif italic accent + serif/sans `DisplayTitle` on every section title.
+- [x] Branded boot curtain; masked hero name; marker tagline; magnetic CTAs; hero app-icon fan.
+- [x] Scroll-lit About statement; velocity marquee in Skills; contour background (aurora removed).
+- [x] Smooth wheel scroll, trailing cursor ring, hide-on-scroll navbar; expo-out motion tokens.
 
 ### M6 — SEO / a11y / performance  ◑ MOSTLY DONE (2026-06-15)
 - [x] Rewrote `web/index.html` `<head>`: `<html lang>`, title, description, author, keywords, canonical + hreflang, dual theme-color, Open Graph + Twitter cards, `preconnect` for google fonts, and **JSON-LD `Person`** structured data. `manifest.json` rebranded (M4); favicon/PWA icons = the folder icon (M4).

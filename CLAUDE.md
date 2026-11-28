@@ -77,16 +77,24 @@ Core decisions:
 
 ## Design System (non-negotiable)
 
-**Aesthetic:** *"Production Terminal — Indexed Edition"* — dark-first (light fully supported), one
-electric-emerald signal accent, a JetBrains-Mono "engineer-signal" system, and the 44 apps framed
-as a numbered, filterable release index (`01–44`). Full spec (palettes, type scale, components,
-motion) in `plan.md` §3 & §7.
+**Aesthetic:** *"Ink & Cobalt — Editorial Motion"* — dark "Ink" default (light "Paper" fully
+supported), warm neutrals, a cobalt **action** accent + an apricot **marker** accent, a serif/sans
+display mix (Space Grotesk + Instrument Serif italic) over a JetBrains-Mono "engineer-signal"
+layer, and the 44 apps framed as a numbered, filterable release index (`01–44`). Motion is one
+curve family (expo-out): line-mask reveals, scroll-scrubbed statement, velocity marquee, smooth
+wheel, cursor ring. **`plan.md` §3.0 is authoritative** for palette + motion (it supersedes the
+older emerald values in §3.1–§3.6); full component spec in `plan.md` §3 & §7.
+
+Content strings mark emphasis with `*…*` (`core/utils/markup.dart`): `DisplayTitle` renders it as
+the serif accent, `MarkedText` / `ScrollWordReveal` as a highlighter marker.
 
 Tokens live in `ThemeData` + `ThemeExtension`s — widgets read **only** `Theme.of(context)`:
 - Colors → `AppColors` / `colorScheme` (+ `CategoryColors` extension). Font sizes → `AppTypography`
   with `.sp`. Spacing → `AppSpacing`. Radius → `AppRadius`. Motion → `MotionTokens`.
 - Prefer atomic widgets **`AppButton` / `AppTextField` / `AppFilterChip` / `AppPlatformChip` /
-  `AppSkillChip`** over raw Material widgets.
+  `AppSkillChip`** over raw Material widgets. Section titles use **`DisplayTitle`**; reveals use
+  **`RevealOnScroll`** (`.mask` for display type) — new motion must keep the cost guards in
+  `plan.md` §3.0 (ticker only while visible/needed, transform-only frames, reduced-motion off).
 
 Hard rules — mirrored in `.claude/settings.json` `instructions` and enforced by
 `scripts/check_design_tokens.sh` (CI gate) inside `lib/features/` + `lib/core/widgets/`:
