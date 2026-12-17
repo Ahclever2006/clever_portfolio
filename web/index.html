@@ -20,7 +20,11 @@
        Project: clarity.microsoft.com (Settings > Setup > project id).
        Note: Flutter Web renders to <canvas>, which Clarity cannot read —
        session replays/heatmaps are largely blank; clicks, scroll, rage/dead
-       clicks, JS errors and aggregate traffic are still captured. -->
+       clicks, JS errors and aggregate traffic are still captured. The app
+       mirrors its GA4 events into Clarity (custom events + accumulated
+       custom tags, lib/core/analytics/clarity_analytics_service.dart) so
+       recordings are filterable and timeline-annotated. The stub below
+       queues those calls until the tag script loads. -->
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
       c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};

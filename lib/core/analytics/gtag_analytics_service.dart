@@ -10,13 +10,13 @@ external void _gtag(JSAny command, JSAny target, JSAny? params);
 
 /// GA4 implementation backed by the global gtag.js loaded in `web/index.html`.
 ///
-/// Selected by `analytics_factory.dart` on web (`dart:js_interop` available).
+/// Composed with Clarity by `web_analytics_services.dart` on web.
 /// Every call is guarded by [_ready]: if an adblocker / privacy extension blocks
 /// googletagmanager.com, `window.gtag` is undefined and the call is a silent
 /// no-op instead of a runtime JS error.
-class AnalyticsServiceImpl implements AnalyticsService {
+final class GtagAnalyticsService implements AnalyticsService {
   /// Creates the gtag-backed service.
-  const AnalyticsServiceImpl();
+  const GtagAnalyticsService();
 
   /// True only when gtag.js actually loaded (not blocked).
   bool get _ready => globalContext.has('gtag');
